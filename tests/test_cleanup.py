@@ -1,12 +1,15 @@
 import errno
+import os
 from pathlib import Path
 from unittest.mock import Mock
 
 import invoke
+import pytest
 
 from stool import cleanup
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Requires POSIX symlinks")
 def test_clear_preserves_local_history_and_symlink_target(tmp_path: Path) -> None:
     home = tmp_path / "home"
     cache = home / "Library/Caches/JetBrains/PyCharm2025.3"

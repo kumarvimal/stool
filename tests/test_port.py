@@ -1,10 +1,18 @@
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import invoke
 import pytest
 
+from stool import port as port_tasks
 from stool.port import clear_used_port
 from stool.settings import create_env
+
+
+@pytest.fixture(autouse=True)
+def posix_with_lsof(monkeypatch):
+    monkeypatch.setattr(port_tasks, "os", SimpleNamespace(name="posix"))
+    monkeypatch.setattr(port_tasks.shutil, "which", lambda _: "/usr/bin/lsof")
 
 
 @pytest.mark.parametrize(
@@ -37,3 +45,15 @@ def test_invalid_port_does_not_run_command(monkeypatch, port):
 def test_project_can_override_default_port():
     assert create_env().default_port == 8000
     assert create_env(default_port=9000).default_port == 9000
+
+
+def test_missing_lsof_does_not_run_command(monkeypatch):
+    monkeypatch.setattr(port_tasks.shutil, "which", lambda _: None)
+    with pytest.raises(invoke.Exit, match="install lsof"):
+        clear_used_port(invoke.Context())
+
+
+def test_windows_has_a_clear_error(monkeypatch):
+    monkeypatch.setattr(port_tasks, "os", SimpleNamespace(name="nt"))
+    with pytest.raises(invoke.Exit, match="POSIX"):
+        clear_used_port(invoke.Context())

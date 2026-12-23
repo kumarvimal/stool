@@ -5,7 +5,10 @@ Settings management
 Configuration and settings for stool.
 """
 
+import importlib
 from typing import Any
+
+import invoke
 
 from . import _shell
 
@@ -46,9 +49,17 @@ def load() -> Settings:
 
     :return: Settings object
     """
-    try:
-        from _stool import _settings
-
-        return _settings.env
-    except (ImportError, AttributeError):
+    if _shell.root is not None and not (_shell.root / "_stool/_settings.py").is_file():
         return create_env()
+    try:
+        module = importlib.import_module("_stool._settings")
+    except ModuleNotFoundError as exc:
+        if exc.name in {"_stool", "_stool._settings"}:
+            return create_env()
+        raise invoke.Exit(f"Unable to import _stool._settings: {exc}", code=1) from exc
+    except ImportError as exc:
+        raise invoke.Exit(f"Unable to import _stool._settings: {exc}", code=1) from exc
+    env = getattr(module, "env", None)
+    if not isinstance(env, Settings):
+        raise invoke.Exit("_stool._settings must define env = create_env(...).", code=1)
+    return env

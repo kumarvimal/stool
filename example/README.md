@@ -18,20 +18,29 @@ my-project/
 
 ## Usage
 
-1. Install stool as an isolated tool:
+Requires Python 3.11+. For custom tasks using project dependencies, install stool
+into that same project environment.
+
+1. Install stool into your project:
    ```bash
-   uv tool install stool
+   uv add --dev stool
+   # Or, inside an active virtual environment:
+   python -m pip install stool
    ```
+
+   With uv, prefix the following commands with `uv run`. An isolated
+   `uv tool install stool` is also available for tasks that do not need packages
+   from the project's environment.
 
 2. Initialize (two options):
    ```bash
    # Option 1: Use standalone command
    stool-init            # Creates tasks.py
-   stool init.project      # Creates _stool/ directory
+   stool init.project --no-gitignore  # Creates _stool/ without prompts
 
    # Option 2: Manual
    # Create tasks.py with 2 lines, then:
-   stool init.project      # Creates _stool/ directory
+   stool init.project --no-gitignore
    ```
 
 3. Use commands:

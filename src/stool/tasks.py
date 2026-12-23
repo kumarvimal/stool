@@ -9,14 +9,14 @@ import importlib
 import re
 import sys
 from collections import defaultdict
+from copy import copy
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Set, Tuple
 
 import invoke
 
-from . import settings as _settings
 from . import _shell
-
+from . import settings as _settings
 
 # Task collections by type
 _SPACES: Dict[str, invoke.Collection] = {
@@ -35,14 +35,26 @@ def init(tasks_file: str) -> invoke.Collection:
     :param tasks_file: Path to the tasks.py file (use __file__)
     :return: Merged invoke Collection with all tasks
     """
+    previous_root = _shell.root
     # Set project root
     _shell.root = Path(tasks_file).parent.resolve()
 
     # Add project root to sys.path for imports
     root_str = str(_shell.root)
+    if previous_root is not None and previous_root != _shell.root:
+        previous_str = str(previous_root)
+        if previous_str in sys.path:
+            sys.path.remove(previous_str)
     if root_str in sys.path:
         sys.path.remove(root_str)
     sys.path.insert(0, root_str)
+
+    # Each project owns its _stool package, including its settings. Reload it
+    # when initializing again so another project's cached imports cannot leak.
+    for name in list(sys.modules):
+        if name == "_stool" or name.startswith("_stool."):
+            del sys.modules[name]
+    importlib.invalidate_caches()
 
     # Load settings
     env = _settings.load()
@@ -55,12 +67,11 @@ def init(tasks_file: str) -> invoke.Collection:
             disabled_spaces.add(item[:-2])
         else:
             disabled_tasks.add(item)
-            disabled_spaces.add(item)
 
     # Collect tasks from all sources
     repair = []
     defaults = defaultdict(list)
-    prefixed = defaultdict(lambda: defaultdict(dict))
+    prefixed = {prefix: defaultdict(dict) for prefix in _SPACES}
 
     for provider in (builtin_modules, local_modules):
         pkg, prefix, modules = provider()
@@ -81,9 +92,16 @@ def init(tasks_file: str) -> invoke.Collection:
                 if not isinstance(item, invoke.Task):
                     continue
 
-                if prefix == "BUILTIN" and f"{name}.{item.name}" in disabled_spaces:
+                task_name = item.name.replace("_", "-")
+                if prefix == "BUILTIN" and (
+                    f"{name}.{item.name}" in disabled_tasks
+                    or f"{name}.{task_name}" in disabled_tasks
+                ):
                     continue
 
+                # Resolving defaults and dependencies must not mutate tasks
+                # cached on imported modules across repeated initialization.
+                item = copy(item)
                 if item.is_default:
                     default = item
 
@@ -169,7 +187,7 @@ def _scan(path: Path, pkg: str) -> Iterator[Any]:
 
     is_valid = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*\.py$").match
 
-    for filepath in _shell.files(path, "*.py"):
+    for filepath in sorted(path.glob("*.py")):
         filename = filepath.name
 
         if not is_valid(filename):
@@ -185,8 +203,12 @@ def _scan(path: Path, pkg: str) -> Iterator[Any]:
 
         try:
             module = importlib.import_module(qname)
-        except ImportError:
-            continue
+        except ImportError as exc:
+            raise invoke.Exit(
+                f"Unable to import task module {qname}: {exc}. "
+                "Install its dependencies in the Python environment running stool.",
+                code=1,
+            ) from exc
 
         # Check if module has any tasks
         has_task = False

@@ -1,4 +1,3 @@
-import fcntl
 import shutil
 import subprocess
 from unittest.mock import Mock
@@ -7,6 +6,8 @@ import invoke
 import pytest
 
 from stool import storage
+
+fcntl = pytest.importorskip("fcntl", reason="Cache locking requires POSIX")
 
 
 @pytest.fixture

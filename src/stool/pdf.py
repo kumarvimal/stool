@@ -76,7 +76,8 @@ def _compress_with_ghostscript(source_path, output_path, quality):
     gs = shutil.which("gs")
     if gs is None:
         print("Missing dependency: Ghostscript is required for image recompression.")
-        print("Install it with `brew install ghostscript`, or use `--lossless`.")
+        print("Install Ghostscript and add gs to PATH, or use --lossless.")
+        print("macOS: brew install ghostscript; Debian/Ubuntu: apt install ghostscript")
         raise SystemExit(1)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,9 +1,12 @@
+import os
 import subprocess
 
 import pytest
 
 from stool._gitignore import ensure_worktree_ignored
 from stool._worktree import create_worktree, setup_paths
+
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="Requires POSIX symlinks")
 
 
 @pytest.fixture

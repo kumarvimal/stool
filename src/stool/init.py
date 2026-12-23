@@ -10,20 +10,8 @@ from pathlib import Path
 
 import invoke
 
+from ._templates import TASKS_PY_CONTENT
 from .utils import confirm
-
-TASKS_PY_CONTENT = '''"""
-Task definitions for this project.
-
-This file bootstraps stool and makes all commands available.
-Run 'stool -l' to see available tasks.
-"""
-
-from stool.tasks import init as namespace
-
-namespace = namespace(__file__)
-'''
-
 
 TOOL_DIR_INIT = '''"""
 Custom tasks for this project.
@@ -49,7 +37,7 @@ env = create_env(
 
 
 @invoke.task(default=True)
-def project(ctx, add_to_gitignore=False, global_gitignore=False):
+def project(ctx, add_to_gitignore=False, global_gitignore=False, no_gitignore=False):
     """
     Initialize stool in the current project.
 
@@ -60,48 +48,51 @@ def project(ctx, add_to_gitignore=False, global_gitignore=False):
 
     :param add_to_gitignore: Add tasks.py and _stool/ to .gitignore
     :param global_gitignore: Add to global Git ignore instead of local
+    :param no_gitignore: Skip prompts and leave Git ignore settings unchanged
     """
     from . import _shell
 
+    if sum((add_to_gitignore, global_gitignore, no_gitignore)) > 1:
+        raise invoke.Exit("Choose only one Git ignore option.", code=1)
+
     if _shell.root is None:
-        print("Error: No project root set")
-        return
+        raise invoke.Exit("No project root set; run stool-init first.", code=1)
 
     project_root = _shell.root
 
     # Create tasks.py if it doesn't exist
     tasks_file = project_root / "tasks.py"
     if not tasks_file.exists():
-        tasks_file.write_text(TASKS_PY_CONTENT)
-        print(f"✓ Created {tasks_file}")
+        tasks_file.write_text(TASKS_PY_CONTENT, encoding="utf-8")
+        print(f"Created {tasks_file}")
     else:
-        print(f"✓ tasks.py already exists")
+        print("tasks.py already exists")
 
     # Create _stool directory
     stool_dir = project_root / "_stool"
     stool_dir.mkdir(exist_ok=True)
-    print(f"✓ Created {stool_dir}/")
+    print(f"Created {stool_dir}/")
 
     # Create _stool/__init__.py
     stool_init = stool_dir / "__init__.py"
     if not stool_init.exists():
-        stool_init.write_text(TOOL_DIR_INIT)
-        print(f"✓ Created {stool_init}")
+        stool_init.write_text(TOOL_DIR_INIT, encoding="utf-8")
+        print(f"Created {stool_init}")
 
     # Create _stool/_settings.py
     settings_file = stool_dir / "_settings.py"
     if not settings_file.exists():
-        settings_file.write_text(SETTINGS_CONTENT)
-        print(f"✓ Created {settings_file}")
+        settings_file.write_text(SETTINGS_CONTENT, encoding="utf-8")
+        print(f"Created {settings_file}")
 
     # Handle gitignore
     if add_to_gitignore or global_gitignore:
         _add_to_gitignore(project_root, global_ignore=global_gitignore)
-    else:
-        if confirm("\nAdd tasks.py and _stool/ to .gitignore?", default=True):
+    elif not no_gitignore:
+        if confirm("\nAdd tasks.py and _stool/ to global Git ignore?", default=True):
             _add_to_gitignore(project_root, global_ignore=True)
 
-    print("\n✓ Initialization complete!")
+    print("\nInitialization complete!")
     print("\nNext steps:")
     print("  1. Run 'stool -l' to see available tasks")
     print("  2. Add custom tasks in _stool/ directory")
@@ -148,12 +139,12 @@ def _add_to_gitignore(project_root: Path, global_ignore: bool = False):
             )
 
         _append_to_gitignore(global_ignore_path, entries)
-        print(f"✓ Added to global gitignore: {global_ignore_path}")
+        print(f"Added to global gitignore: {global_ignore_path}")
     else:
         # Add to local .gitignore
         local_gitignore = project_root / ".gitignore"
         _append_to_gitignore(local_gitignore, entries)
-        print(f"✓ Added to local gitignore: {local_gitignore}")
+        print(f"Added to local gitignore: {local_gitignore}")
 
 
 def _append_to_gitignore(gitignore_path: Path, entries: list):
@@ -164,7 +155,7 @@ def _append_to_gitignore(gitignore_path: Path, entries: list):
     :param entries: List of entries to add
     """
     if gitignore_path.exists():
-        content = gitignore_path.read_text()
+        content = gitignore_path.read_text(encoding="utf-8")
     else:
         content = ""
 
@@ -173,7 +164,7 @@ def _append_to_gitignore(gitignore_path: Path, entries: list):
     for entry in entries:
         if entry.startswith("#"):
             continue
-        if entry not in content:
+        if entry not in content.splitlines():
             missing.append(entry)
 
     if missing:
@@ -181,8 +172,9 @@ def _append_to_gitignore(gitignore_path: Path, entries: list):
         if content and not content.endswith("\n"):
             content += "\n"
 
-        content += "\n" + "\n".join(entries) + "\n"
-        gitignore_path.write_text(content)
+        content += "\n# stool task management\n" + "\n".join(missing) + "\n"
+        gitignore_path.parent.mkdir(parents=True, exist_ok=True)
+        gitignore_path.write_text(content, encoding="utf-8")
 
 
 @invoke.task()
@@ -204,7 +196,7 @@ def clean(ctx):
 
     project_root = _shell.root
 
-    print("⚠ This will remove stool files from the project:")
+    print("This will remove stool files from the project:")
     print(f"  - {project_root / 'tasks.py'}")
     print(f"  - {project_root / '_stool'}/")
     print("\nThis action cannot be undone!")
@@ -218,7 +210,7 @@ def clean(ctx):
     tasks_file = project_root / "tasks.py"
     if tasks_file.exists():
         tasks_file.unlink()
-        print(f"✓ Removed {tasks_file}")
+        print(f"Removed {tasks_file}")
 
     # Remove _stool directory
     stool_dir = project_root / "_stool"
@@ -226,6 +218,6 @@ def clean(ctx):
         import shutil
 
         shutil.rmtree(stool_dir)
-        print(f"✓ Removed {stool_dir}/")
+        print(f"Removed {stool_dir}/")
 
-    print("\n✓ Cleanup complete")
+    print("\nCleanup complete")
