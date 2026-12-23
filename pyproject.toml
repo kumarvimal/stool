@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "stool"
+name = "stool-tasks"
 version = "0.1.0"
 description = "Modern Python project task management"
 readme = "README.md"
@@ -55,7 +55,7 @@ pdf = [
     "pypdf>=5.0.0",
 ]
 all = [
-    "stool[pdf]",
+    "stool-tasks[pdf]",
 ]
 
 [tool.hatch.build.targets.wheel]

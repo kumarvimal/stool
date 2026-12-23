@@ -24,7 +24,7 @@ def main():
             name for name in names if name.endswith(".dist-info/METADATA")
         )
         metadata = email.message_from_bytes(wheel.read(metadata_path))
-        if metadata["Name"] != "stool" or metadata["Requires-Python"] != ">=3.11":
+        if metadata["Name"] != "stool-tasks" or metadata["Requires-Python"] != ">=3.11":
             parser.error("Unexpected package name or Python requirement")
         version = metadata["Version"]
         if args.tag and args.tag != f"v{version}":
@@ -38,7 +38,7 @@ def main():
         forbidden = {".agent-work", ".venv", "__pycache__", ".git"}
         if any(forbidden.intersection(Path(name).parts) for name in relative):
             parser.error("Source distribution contains local/generated files")
-    print(f"Validated stool {version}: {wheels[0].name} and {sources[0].name}")
+    print(f"Validated stool-tasks {version}: {wheels[0].name} and {sources[0].name}")
 
 
 if __name__ == "__main__":
