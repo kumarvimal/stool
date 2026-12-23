@@ -318,6 +318,46 @@ Missing sources and existing destinations are skipped. Directories can be copied
 or linked. Running the command again also prepares missing files in an existing
 worktree. Remove any local `git.worktree` task to use the built-in task.
 
+### macOS disk cleanup
+
+```bash
+st cleanup --dry-run       # Preview selected user caches and logs
+st cleanup                 # Clear selected user caches and logs
+st cleanup --system        # Also erase unified system logs (sudo password required)
+```
+
+The command clears user logs, Chrome cache, pip and build caches, Homebrew
+downloads, and PyCharm/WebStorm caches. It preserves JetBrains Local History.
+System log cleanup uses macOS's `log erase` command and requires administrator
+access. The command is built in, so projects using `tasks.py` and `_stool/`
+inherit it automatically.
+
+### Storage analysis and cleanup
+
+```bash
+st storage                              # Report known storage locations, largest first
+st storage.clear --dry-run              # Preview the four cleanup targets
+st storage.clear                        # Clear all four targets
+st storage.clear --target node,uv       # Clear selected targets
+st storage.clear --target uv --force-uv  # Override an in-use uv cache lock
+```
+
+The report shows available disk space and sizes for development caches, container
+VMs, downloaded models, saved Insomnia responses, Codex worktrees, and `~/Dev`.
+Protected folders are marked when their sizes cannot be fully read. Folder sizes
+are estimates; actual recovered space can differ because files may share blocks.
+
+Only four targets can be cleared: `pre-commit` (`~/.cache/pre-commit`), `uv`
+(`~/.cache/uv`), `node` (`~/.nvm/.cache`), and `pycharm-dump`
+(`~/java_error_in_pycharm.hprof`). Caches rebuild or download again when needed;
+the crash dump is deleted. Other reported locations require a separate review.
+Cleanup prints the change in available disk space and rejects symlinked target
+paths. A failed target is reported while the remaining targets are processed.
+
+The uv target uses `uv cache clean`. In-use caches are skipped unless you pass
+`--force-uv` after checking the active jobs. These commands are macOS-only and
+are discovered automatically in projects that use stool.
+
 ### Development ports
 
 ```bash
