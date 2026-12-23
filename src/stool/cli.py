@@ -7,28 +7,17 @@ Once tasks.py exists, users can access full stool commands.
 """
 
 import sys
-from importlib.metadata import version
 from pathlib import Path
 
 from invoke import Program
 
+from . import __version__
+from ._templates import TASKS_PY_CONTENT
+
 
 def run() -> None:
     """Run Invoke using Stool's installed environment."""
-    Program(name="Stool", binary="stool", version=version("stool")).run()
-
-
-TASKS_PY_CONTENT = '''"""
-Task definitions for this project.
-
-This file bootstraps stool and makes all commands available.
-Run 'stool -l' to see available tasks.
-"""
-
-from stool.tasks import init as namespace
-
-namespace = namespace(__file__)
-'''
+    Program(name="Stool", binary="stool", version=__version__).run()
 
 
 def init_project():
@@ -42,23 +31,23 @@ def init_project():
     """
     project_root = Path.cwd()
 
-    print("🔧 Bootstrapping stool...")
-    print(f"📁 Project root: {project_root}")
+    print("Bootstrapping stool...")
+    print(f"Project root: {project_root}")
     print()
 
     # Create tasks.py
     tasks_file = project_root / "tasks.py"
     if tasks_file.exists():
-        print(f"⚠️  tasks.py already exists!")
+        print(" tasks.py already exists!")
         print()
         print("Next steps:")
         print("  Run 'stool init.project' to complete setup")
         return
 
-    tasks_file.write_text(TASKS_PY_CONTENT)
-    print(f"✓ Created {tasks_file}")
+    tasks_file.write_text(TASKS_PY_CONTENT, encoding="utf-8")
+    print(f"Created {tasks_file}")
     print()
-    print("✓ Bootstrap complete!")
+    print("Bootstrap complete!")
     print()
     print("Next steps:")
     print("  1. Run 'stool init.project' to create _stool/ directory and settings")
@@ -75,10 +64,9 @@ def main():
         print()
         print("This creates:")
         print("  - tasks.py (2 lines)")
-        print("  - _stool/ directory for custom tasks")
-        print("  - _stool/_settings.py for configuration")
         print()
-        print("After initialization, use 'stool -l' to see available tasks.")
+        print("Run 'stool init.project' next to create _stool/ and settings.")
+        print("Use 'stool init.project --no-gitignore' for noninteractive setup.")
         sys.exit(0)
 
     try:
@@ -87,7 +75,7 @@ def main():
         print("\n\nCancelled by user")
         sys.exit(1)
     except Exception as e:
-        print(f"\n❌ Error: {e}", file=sys.stderr)
+        print(f"\nError: {e}", file=sys.stderr)
         sys.exit(1)
 
 

@@ -1,6 +1,5 @@
 """Report macOS storage usage and clear selected rebuildable caches."""
 
-import fcntl
 import shutil
 import stat
 import subprocess
@@ -128,6 +127,9 @@ def _selected_targets(names: str) -> list[Target]:
 
 
 def _uv_busy(path: Path) -> bool:
+    # fcntl is unavailable on Windows; the command itself is macOS-only.
+    import fcntl
+
     lock_path = path / ".lock"
     if lock_path.is_symlink():
         raise ValueError(f"Refusing a symlinked lock: {lock_path}")

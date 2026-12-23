@@ -2,6 +2,10 @@
 
 Modern Python project task management with automatic command discovery.
 
+<img src="https://images.pexels.com/photos/11112743/pexels-photo-11112743.jpeg?auto=compress&amp;cs=srgb&amp;w=640" alt="A rustic wooden stool with blue and white painted legs" width="320">
+
+Photo by [Ksenia Chernaya](https://www.pexels.com/photo/photo-of-a-wooden-stool-chair-11112743/), used under the [Pexels License](https://www.pexels.com/license/).
+
 ## Overview
 
 `stool` is a task management framework built with modern Python practices. It provides:
@@ -9,22 +13,59 @@ Modern Python project task management with automatic command discovery.
 - **Zero-config task discovery**: Install the package and bootstrap with one command
 - **Automatic merging**: Builtin commands + your custom commands unified
 - **Minimal footprint**: Only `tasks.py` (2 lines) and `_stool/` directory needed
-- **Modern Python**: Uses `pyproject.toml`, src layout, pathlib, and Python 3.13+
+- **Python 3.11+**: Uses `pyproject.toml`, src layout, and pathlib
 
 ## Installation
 
+Requires Python 3.11 or newer. CI covers CPython 3.11–3.15.
+
+For custom tasks that import your project's dependencies, install stool into the
+project environment:
+
 ```bash
-uv tool install stool
+uv add --dev stool
+uv run stool-init
+uv run st init.project --no-gitignore
+uv run st hello
 ```
 
-Use `st` as a shorter alias for `stool`.
+Or activate your project's virtual environment and use pip:
+
+```bash
+python -m pip install stool
+stool-init
+st init.project --no-gitignore
+st hello
+```
+
+For a standalone installation:
+
+```bash
+uv tool install stool
+# Alternatively: pipx install stool
+```
+
+Use `st` as a shorter alias for `stool`. An isolated tool uses its own Python
+environment; it does not automatically have your project's dependencies. Use
+`uv tool install --python 3.11 stool` to select an interpreter explicitly.
+The examples below assume stool is available in your active environment; with
+a uv project, prefix commands with `uv run`.
 
 For PDF commands:
 
 ```bash
-uv tool install "stool[all]"
+python -m pip install "stool[pdf]"
+# For an isolated installation: uv tool install --force "stool[pdf]"
 brew install ghostscript  # for image recompression
 ```
+
+On Debian/Ubuntu, install Ghostscript with `apt install ghostscript`.
+`stool[all]` includes all optional runtime features and currently equals
+`stool[pdf]`. Lossless PDF compression uses pypdf and does not require Ghostscript.
+
+Upgrade with `uv add --dev --upgrade stool`, `python -m pip install --upgrade stool`,
+or `uv tool upgrade stool`, according to how you installed it. Remove it with
+`uv remove --dev stool`, `python -m pip uninstall stool`, or `uv tool uninstall stool`.
 
 ## Quick Start
 
@@ -39,6 +80,9 @@ stool-init
 
 # Complete setup (creates _stool/ directory)
 stool init.project
+
+# Complete setup without prompts or Git ignore changes:
+stool init.project --no-gitignore
 
 # Or with gitignore: 
 # (in case you don't want to commit stool related files in your project)
@@ -69,7 +113,7 @@ stool -l
 stool hello
 
 # Get help for a specific task
-stool hello --help
+stool --help hello
 ```
 
 ## Project Structure
@@ -126,7 +170,7 @@ env = create_env(
     # Disable specific base commands
     disabled_tasks=[
         'hello.*',           # Disable all hello tasks
-        'hello.world',       # Or disable specific task
+        'hello.user',        # Or disable a specific task
     ],
 
     # Add custom settings
@@ -223,10 +267,7 @@ The `stool init.project` command can automatically add stool files to gitignore.
 When you run `stool init.project` (after `stool-init`), it will ask:
 
 ```
-Do you want to add stool files to gitignore?
-  1. No - commit tasks.py and _stool/ to version control
-  2. Local gitignore - add to .gitignore in this project
-  3. Global gitignore - add to ~/.gitignore_global
+Add tasks.py and _stool/ to global Git ignore? [Y/n]:
 ```
 
 ### Command Line Flags
@@ -239,6 +280,9 @@ stool init.project --add-to-gitignore
 
 # Add to global ~/.gitignore_global
 stool init.project --global-gitignore
+
+# Keep files visible to Git, without a prompt
+stool init.project --no-gitignore
 ```
 
 ## Advanced Usage
@@ -284,8 +328,8 @@ from stool.tasks import exists, context
 @invoke.task()
 def check(ctx):
     """Check if a task exists."""
-    if exists('hello.world'):
-        print("hello.world exists")
+    if exists('hello.user'):
+        print("hello.user exists")
 ```
 
 ### Git worktrees
@@ -373,3 +417,37 @@ from stool.settings import create_env
 
 env = create_env(default_port=9000)
 ```
+
+## Platform support
+
+| Commands | Requirements |
+| --- | --- |
+| Initialization, task discovery, settings, hello | Python 3.11+ on Linux, macOS, or Windows |
+| Git commands and worktrees | Git on PATH; configured symlink paths need OS symlink support |
+| PDF lossless compression | `stool[pdf]` |
+| PDF image recompression | Ghostscript (`gs` on PATH) |
+| Port clearing | POSIX shell and `lsof` |
+| Cleanup and storage | macOS; storage cache cleanup also needs `uv` for its uv target |
+
+Cleanup commands delete selected files, and port commands terminate listening
+processes. Use the documented dry-run options before cleanup. Unsupported commands
+report their platform or dependency requirements.
+
+## Public API and contributing
+
+The supported integration points are `stool.tasks.init`, `stool.tasks.exists`,
+`stool.tasks.context`, and `stool.settings.create_env`, along with documented CLI
+commands and configuration keys. Modules starting with `_` are implementation details.
+Local tasks with the same namespace and task name override built-ins; a local
+default takes precedence. `disabled_tasks` filters built-ins, leaving local tasks
+available. Custom tasks run with the Python environment that launched stool.
+
+During the 0.x series, breaking changes may appear in minor releases and will be
+recorded in the [changelog](https://github.com/kumarvimal/stool/blob/main/CHANGELOG.md).
+Python versions are added to CI before being advertised and may be retired in a
+minor release after upstream support ends.
+
+See [contributing](https://github.com/kumarvimal/stool/blob/main/CONTRIBUTING.md)
+and [release instructions](https://github.com/kumarvimal/stool/blob/main/RELEASING.md).
+Report bugs with your stool version, Python version, OS, and a minimal example in
+[GitHub Issues](https://github.com/kumarvimal/stool/issues).

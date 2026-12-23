@@ -1,15 +1,22 @@
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
 DEFAULT_BRANCH_COUNT = 4
 
 
+def _require_git() -> None:
+    if shutil.which("git") is None:
+        raise RuntimeError("Missing dependency: install Git and add git to PATH.")
+
+
 def _latest_branches(number: int) -> str:
     if number < 1:
         raise ValueError("number must be greater than 0")
 
+    _require_git()
     result = subprocess.run(
         [
             "git",
@@ -27,6 +34,7 @@ def _latest_branches(number: int) -> str:
 
 
 def _git_stdout(*args: str) -> str:
+    _require_git()
     result = subprocess.run(
         ["git", *args],
         check=True,
@@ -49,6 +57,7 @@ def _branch_exists(branch: str) -> bool:
 
 
 def _validate_branch(branch: str) -> None:
+    _require_git()
     subprocess.run(["git", "check-ref-format", "--branch", branch], check=True)
 
 

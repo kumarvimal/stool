@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,16 +7,25 @@ name = "stool"
 version = "0.1.0"
 description = "Modern Python project task management"
 readme = "README.md"
-requires-python = ">=3.13"
-license = {text = "MIT"}
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    {name = "Your Name", email = "your.email@example.com"},
+    {name = "Kumar"},
 ]
+keywords = ["tasks", "invoke", "cli", "automation", "development"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
+    "Environment :: Console",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Build Tools",
 ]
 dependencies = [
     "invoke>=2.2.0",
@@ -27,35 +36,53 @@ stool = "stool.cli:run"
 st = "stool.cli:run"
 stool-init = "stool.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/kumarvimal/stool"
+Documentation = "https://github.com/kumarvimal/stool#readme"
+Repository = "https://github.com/kumarvimal/stool"
+Issues = "https://github.com/kumarvimal/stool/issues"
+Changelog = "https://github.com/kumarvimal/stool/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0",
-    "black>=23.0",
-    "ruff>=0.1.0",
-    "ipython"
+    "pytest>=8.0",
+    "black>=24.0",
+    "ruff>=0.9.0",
+    "build>=1.2.0",
+    "twine>=6.0.0",
 ]
 pdf = [
     "pypdf>=5.0.0",
 ]
 all = [
-    "invoke>=2.2.0",
-    "pypdf>=5.0.0",
+    "stool[pdf]",
 ]
 
-[tool.hatchling.build.targets.wheel]
+[tool.hatch.build.targets.wheel]
 packages = ["src/stool"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src", "/tests", "/scripts", "/example", "/assets",
+    "/pyproject.toml", "/README.md", "/LICENSE",
+    "/CHANGELOG.md", "/CONTRIBUTING.md", "/RELEASING.md",
+]
 
 [tool.black]
 line-length = 88
-target-version = ['py313']
+target-version = ['py311']
 
 [tool.ruff]
 line-length = 88
-target-version = "py313"
-select = ["E", "F", "I", "N", "W"]
+target-version = "py311"
+respect-gitignore = false
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+addopts = "--import-mode=importlib"
