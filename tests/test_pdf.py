@@ -37,7 +37,7 @@ def test_missing_optional_dependency_is_actionable(tmp_path, monkeypatch, capsys
     monkeypatch.setattr(builtins, "__import__", without_pypdf)
     with pytest.raises(SystemExit):
         pdf._compress_lossless(tmp_path / "input.pdf", tmp_path / "output.pdf")
-    assert "stool[pdf]" in capsys.readouterr().out
+    assert "stoolx[pdf]" in capsys.readouterr().out
 
 
 def test_ghostscript_command_and_missing_binary(tmp_path, monkeypatch, capsys):

@@ -1,6 +1,7 @@
 # Example Third-Party Project
 
 This directory demonstrates how a third-party project would use `stool`.
+Install the `stoolx` distribution to provide the `stool` commands and Python package.
 
 ## Structure
 
@@ -18,18 +19,18 @@ my-project/
 
 ## Usage
 
-Requires Python 3.11+. For custom tasks using project dependencies, install stool
+Requires Python 3.11+. For custom tasks using project dependencies, install `stoolx`
 into that same project environment.
 
-1. Install stool into your project:
+1. Install `stoolx` into your project:
    ```bash
-   uv add --dev stool
+   uv add --dev stoolx
    # Or, inside an active virtual environment:
-   python -m pip install stool
+   python -m pip install stoolx
    ```
 
    With uv, prefix the following commands with `uv run`. An isolated
-   `uv tool install stool` is also available for tasks that do not need packages
+   `uv tool install stoolx` is also available for tasks that do not need packages
    from the project's environment.
 
 2. Initialize (two options):

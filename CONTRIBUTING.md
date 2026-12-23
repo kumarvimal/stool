@@ -40,4 +40,5 @@ minimum runtime dependencies.
 Keep `requires-python`, Python classifiers, tool targets, the CI matrix, and
 README support statements in sync. Update the changelog for user-visible changes.
 The version in `pyproject.toml` is authoritative; `stool.__version__` and the CLI
-read installed distribution metadata.
+read the installed `stoolx` distribution metadata. Installation and publishing use
+`stoolx`; Python imports use `stool`.

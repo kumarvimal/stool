@@ -45,7 +45,7 @@ def main():
                 )
             return result.stdout
 
-        installed_version = version("stool")
+        installed_version = version("stoolx")
         for binary in ("stool", "st"):
             assert installed_version in run(binary, "--version")
         assert "_stool/" in run("stool-init", "--help")
@@ -75,7 +75,9 @@ def main():
         assert (project / "_stool/demo.py").is_file()
         assert "custom task works" in run("stool", "demo")
         assert not (home / ".gitconfig").exists()
-    print(f"Installed stool {installed_version} passes the consumer-project smoke test")
+    print(
+        f"Installed stoolx {installed_version} passes the consumer-project smoke test"
+    )
 
 
 if __name__ == "__main__":

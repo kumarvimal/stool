@@ -18,10 +18,11 @@ def main():
             name for name in wheel.namelist() if name.endswith(".dist-info/METADATA")
         )
         metadata = email.message_from_bytes(wheel.read(path))
+    name = metadata["Name"]
     version = metadata["Version"]
     # The local wheel resolves dependencies from normal PyPI, not TestPyPI.
     subprocess.run([sys.executable, "-m", "pip", "install", str(wheels[0])], check=True)
-    with tempfile.TemporaryDirectory(prefix="stool-testpypi-") as temporary:
+    with tempfile.TemporaryDirectory(prefix=f"{name}-testpypi-") as temporary:
         for attempt in range(6):
             result = subprocess.run(
                 [
@@ -35,7 +36,7 @@ def main():
                     "--dest",
                     temporary,
                     "--index-url=https://test.pypi.org/simple/",
-                    f"stool=={version}",
+                    f"{name}=={version}",
                 ],
                 check=False,
             )
@@ -44,7 +45,7 @@ def main():
             if attempt < 5:
                 time.sleep(10)  # Allow time for the index to expose the new release.
         else:
-            raise RuntimeError(f"Could not download stool {version} from TestPyPI")
+            raise RuntimeError(f"Could not download {name} {version} from TestPyPI")
         downloaded = list(Path(temporary).glob("*.whl"))
         if len(downloaded) != 1 or downloaded[0].read_bytes() != wheels[0].read_bytes():
             raise RuntimeError(

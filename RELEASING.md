@@ -1,11 +1,14 @@
-# Releasing stool
+# Releasing stoolx
+
+The PyPI distribution is `stoolx`. The GitHub repository is `kumarvimal/stool`,
+the Python package is `stool`, and the CLI entry points are `st`, `stool`, and
+`stool-init`.
 
 ## One-time account setup
 
 1. Create PyPI and TestPyPI accounts, verify the publishing email, and enable
-   two-factor authentication. Confirm that you can publish the `stool` project
-   name on each index. PyPI's public metadata endpoint returned 404 on 2026-12-23;
-   this does not reserve the name or guarantee upload eligibility.
+   two-factor authentication. Use `stoolx` as the project name on each index;
+   `stool` is blocked by PyPI's name-similarity rules.
 2. In `kumarvimal/stool` on GitHub, enable Actions and create environments named
    `testpypi` and `pypi`. Restrict their allowed deployment branches/tags to the
    intended release refs (`main` for rehearsals and `v*` tags for releases).
@@ -17,7 +20,7 @@
 
    | Field | Value |
    | --- | --- |
-   | Project name | `stool` |
+   | Project name | `stoolx` |
    | Repository owner | `kumarvimal` |
    | Repository | `stool` |
    | Workflow filename | `release.yml` |
@@ -65,7 +68,7 @@ environment and run the smoke test:
 
 ```bash
 python -m venv /tmp/stool-release-check
-/tmp/stool-release-check/bin/python -m pip install 'stool==0.1.0'
+/tmp/stool-release-check/bin/python -m pip install 'stoolx==0.1.0'
 /tmp/stool-release-check/bin/python scripts/smoke_test.py
 ```
 

@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- Published under the PyPI distribution name `stoolx`, providing the `stool`
+  Python package and CLI commands.
 - First public release, supporting CPython 3.11–3.15.
 - Automatic discovery of built-in tasks and project-local tasks with overrides,
   aliases, settings, and task dependencies.
