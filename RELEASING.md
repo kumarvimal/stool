@@ -4,6 +4,11 @@ The PyPI distribution is `stool-tasks`. The GitHub repository is `kumarvimal/sto
 the Python package is `stool`, and the CLI entry points are `st`, `stool`, and
 `stool-init`.
 
+The initial release is `0.1.0a1`, the first alpha of `0.1.0`. Later releases can
+progress through `0.1.0a2`, `0.1.0b1` (beta), and `0.1.0` (final). Commands and
+configuration may change during the alpha series. The version in `pyproject.toml`
+defines the prerelease stage; the Git tag must match it with a `v` prefix.
+
 ## One-time account setup
 
 1. Create PyPI and TestPyPI accounts, verify the publishing email, and enable
@@ -49,11 +54,14 @@ GitHub environment protection, and the first remote run need this setup.
    TestPyPI publishing and installation without publishing to production PyPI.
    A changed build needs a new package version if that version is already present
    on TestPyPI.
-4. When ready, create and push a tag exactly matching the metadata version:
+4. When ready, create and push a tag exactly matching the metadata version from
+   an up-to-date `main` checkout:
 
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git switch main
+   git pull --ff-only origin main
+   git tag v0.1.0a1
+   git push origin v0.1.0a1
    ```
 
 The Release workflow reruns CI on the tagged commit, checks the tag against package
@@ -68,8 +76,15 @@ environment and run the smoke test:
 
 ```bash
 python -m venv /tmp/stool-release-check
-/tmp/stool-release-check/bin/python -m pip install 'stool-tasks==0.1.0'
+/tmp/stool-release-check/bin/python -m pip install 'stool-tasks==0.1.0a1'
 /tmp/stool-release-check/bin/python scripts/smoke_test.py
+```
+
+The exact alpha pin explicitly selects that prerelease. To install or upgrade to
+the latest available release while allowing prereleases, use:
+
+```bash
+python -m pip install --upgrade --pre stool-tasks
 ```
 
 Check the package page and README image. Announce a release only after installation

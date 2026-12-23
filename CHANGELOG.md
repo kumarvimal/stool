@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.1.0
+## 0.1.0a1
 
 - Published under the PyPI distribution name `stool-tasks`, providing the `stool`
   Python package and CLI commands.
-- First public release, supporting CPython 3.11–3.15.
+- First public alpha release, supporting CPython 3.11–3.15.
 - Automatic discovery of built-in tasks and project-local tasks with overrides,
   aliases, settings, and task dependencies.
 - `stool`, `st`, and `stool-init` console commands.
