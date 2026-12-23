@@ -43,6 +43,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         # ARM macOS runners can fail to start during hosted capacity shortages.
         os: [ubuntu-latest, macos-15-intel]
