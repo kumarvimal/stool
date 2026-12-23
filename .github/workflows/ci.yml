@@ -45,8 +45,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        # ARM macOS runners can fail to start during hosted capacity shortages.
-        os: [ubuntu-latest, macos-15-intel]
+        os: [ubuntu-latest]
         python: ['3.11', '3.12', '3.13', '3.14', '3.15']
         include:
           - os: windows-latest
@@ -74,6 +73,66 @@ jobs:
           done
       - run: python -m pytest -q
       - run: python scripts/smoke_test.py
+
+  macos:
+    name: macOS / ${{ matrix.architecture }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - os: macos-15
+            architecture: arm64
+          - os: macos-15-intel
+            architecture: x64
+    env:
+      PYTHON_VERSIONS: |
+        3.11
+        3.12
+        3.13
+        3.14
+        3.15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ env.PYTHON_VERSIONS }}
+          architecture: ${{ matrix.architecture }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: distributions
+          path: dist
+      - name: Test every Python version on the same runner
+        run: |
+          wheels=(dist/*.whl)
+          if [[ ${#wheels[@]} -ne 1 || ! -f "${wheels[0]}" ]]; then
+            echo '::error::Expected exactly one built wheel in dist/'
+            exit 1
+          fi
+          failed=0
+          for python_version in $PYTHON_VERSIONS; do
+            echo "::group::Python $python_version"
+            environment_dir="$RUNNER_TEMP/stool-$python_version"
+            if "python$python_version" -m venv "$environment_dir" &&
+              "$environment_dir/bin/python" -m pip install "${wheels[0]}[pdf]" pytest &&
+              "$environment_dir/bin/python" -m pytest -q &&
+              "$environment_dir/bin/python" scripts/smoke_test.py; then
+              echo "Python $python_version passed"
+            else
+              echo "::error::Python $python_version failed"
+              failed=1
+            fi
+            echo '::endgroup::'
+          done
+          exit "$failed"
 
   minimum-dependencies:
     name: Minimum runtime dependencies
@@ -119,11 +178,23 @@ jobs:
   checks:
     name: Release checks
     if: always()
-    needs: [build, test, minimum-dependencies, base-install]
+    needs: [build, test, macos, minimum-dependencies, base-install]
     runs-on: ubuntu-latest
     steps:
       - name: Require all checks to pass
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
-          python3 -c 'import json, os; assert all(job["result"] == "success" for job in json.loads(os.environ["RESULTS"]).values())'
+          python3 - <<'PY'
+          import json
+          import os
+
+          failed = [
+              f"{name}: {job['result']}"
+              for name, job in json.loads(os.environ["RESULTS"]).items()
+              if job["result"] != "success"
+          ]
+          if failed:
+              raise SystemExit("Required CI jobs did not succeed:\n" + "\n".join(failed))
+          print("All required CI jobs passed")
+          PY

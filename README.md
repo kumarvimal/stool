@@ -17,7 +17,8 @@ Photo by [Ksenia Chernaya](https://www.pexels.com/photo/photo-of-a-wooden-stool-
 
 ## Installation
 
-Requires Python 3.11 or newer. CI covers CPython 3.11–3.15.
+Requires Python 3.11 or newer. CI covers CPython 3.11–3.15 on Linux and on Intel
+and Apple Silicon macOS, with Windows checks on Python 3.11 and 3.15.
 
 For custom tasks that import your project's dependencies, install stool into the
 project environment:

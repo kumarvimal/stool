@@ -32,10 +32,12 @@ wheel was installed. It creates a separate temporary consumer project, exercises
 all three console entry points, and verifies custom tasks and repeated setup.
 `python -m build` builds the wheel from the source distribution by default.
 
-CI installs the built wheel and tests CPython 3.11–3.15 on Linux and macOS,
-with additional Windows checks on the oldest/newest supported versions. Separate
-jobs check the base installation without PDF dependencies and the declared
-minimum runtime dependencies.
+CI installs the built wheel and tests CPython 3.11–3.15 on Linux and on both Intel
+and Apple Silicon macOS. Each macOS architecture uses one runner and tests all
+five Python versions sequentially in separate virtual environments, reducing
+hosted runner requests. Windows checks cover the oldest/newest supported versions.
+Separate jobs check the base installation without PDF dependencies and the declared
+minimum runtime dependencies. The release gate requires both macOS architectures.
 
 Keep `requires-python`, Python classifiers, tool targets, the CI matrix, and
 README support statements in sync. Update the changelog for user-visible changes.
