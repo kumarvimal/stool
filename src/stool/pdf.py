@@ -104,7 +104,7 @@ def _compress_lossless(source_path, output_path):
     try:
         from pypdf import PdfReader, PdfWriter
     except ImportError:
-        print("Missing dependency: install with `pip install 'stoolx[pdf]'`")
+        print("Missing dependency: install with `pip install 'stool-tasks[pdf]'`")
         raise SystemExit(1)
 
     reader = PdfReader(source_path)

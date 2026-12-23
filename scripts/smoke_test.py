@@ -45,7 +45,7 @@ def main():
                 )
             return result.stdout
 
-        installed_version = version("stoolx")
+        installed_version = version("stool-tasks")
         for binary in ("stool", "st"):
             assert installed_version in run(binary, "--version")
         assert "_stool/" in run("stool-init", "--help")
@@ -76,7 +76,7 @@ def main():
         assert "custom task works" in run("stool", "demo")
         assert not (home / ".gitconfig").exists()
     print(
-        f"Installed stoolx {installed_version} passes the consumer-project smoke test"
+        f"Installed stool-tasks {installed_version} passes the consumer-project smoke test"
     )
 
 

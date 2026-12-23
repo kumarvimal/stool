@@ -19,17 +19,17 @@ def distributions(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     directory = tmp_path / "dist"
     directory.mkdir()
-    wheel = directory / "stoolx-0.1.0-py3-none-any.whl"
+    wheel = directory / "stool_tasks-0.1.0-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
         for module in ("__init__", "cli", "tasks"):
             archive.writestr(f"stool/{module}.py", "")
         archive.writestr(
-            "stoolx-0.1.0.dist-info/METADATA",
-            "Metadata-Version: 2.4\nName: stoolx\nVersion: 0.1.0\nRequires-Python: >=3.11\n",
+            "stool_tasks-0.1.0.dist-info/METADATA",
+            "Metadata-Version: 2.4\nName: stool-tasks\nVersion: 0.1.0\nRequires-Python: >=3.11\n",
         )
-    with tarfile.open(directory / "stoolx-0.1.0.tar.gz", "w:gz") as archive:
+    with tarfile.open(directory / "stool_tasks-0.1.0.tar.gz", "w:gz") as archive:
         for name in ("src/stool/tasks.py", "pyproject.toml", "LICENSE"):
-            member = tarfile.TarInfo(f"stoolx-0.1.0/{name}")
+            member = tarfile.TarInfo(f"stool_tasks-0.1.0/{name}")
             member.size = 0
             archive.addfile(member, io.BytesIO())
     return wheel
@@ -54,7 +54,7 @@ def test_testpypi_download_must_match_validated_wheel(
 
     def run(arguments, **kwargs):
         if "download" in arguments:
-            assert "stoolx==0.1.0" in arguments
+            assert "stool-tasks==0.1.0" in arguments
             directory = Path(arguments[arguments.index("--dest") + 1])
             content = distributions.read_bytes() if same_wheel else b"other release"
             (directory / distributions.name).write_bytes(content)

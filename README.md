@@ -2,7 +2,7 @@
 
 Modern Python project task management with automatic command discovery.
 
-Install the PyPI distribution `stoolx`; use the `st` or `stool` command and import
+Install the PyPI distribution `stool-tasks`; use the `st` or `stool` command and import
 the `stool` Python package.
 
 <img src="https://images.pexels.com/photos/11112743/pexels-photo-11112743.jpeg?auto=compress&amp;cs=srgb&amp;w=640" alt="A rustic wooden stool with blue and white painted legs" width="320">
@@ -22,11 +22,11 @@ Photo by [Ksenia Chernaya](https://www.pexels.com/photo/photo-of-a-wooden-stool-
 
 Requires Python 3.11 or newer. CI covers CPython 3.11–3.15.
 
-For custom tasks that import your project's dependencies, install `stoolx` into the
+For custom tasks that import your project's dependencies, install `stool-tasks` into the
 project environment:
 
 ```bash
-uv add --dev stoolx
+uv add --dev stool-tasks
 uv run stool-init
 uv run st init.project --no-gitignore
 uv run st hello
@@ -35,7 +35,7 @@ uv run st hello
 Or activate your project's virtual environment and use pip:
 
 ```bash
-python -m pip install stoolx
+python -m pip install stool-tasks
 stool-init
 st init.project --no-gitignore
 st hello
@@ -44,31 +44,31 @@ st hello
 For a standalone installation:
 
 ```bash
-uv tool install stoolx
-# Alternatively: pipx install stoolx
+uv tool install stool-tasks
+# Alternatively: pipx install stool-tasks
 ```
 
 Use `st` as a shorter alias for `stool`. An isolated tool uses its own Python
 environment; it does not automatically have your project's dependencies. Use
-`uv tool install --python 3.11 stoolx` to select an interpreter explicitly.
+`uv tool install --python 3.11 stool-tasks` to select an interpreter explicitly.
 The examples below assume stool is available in your active environment; with
 a uv project, prefix commands with `uv run`.
 
 For PDF commands:
 
 ```bash
-python -m pip install "stoolx[pdf]"
-# For an isolated installation: uv tool install --force "stoolx[pdf]"
+python -m pip install "stool-tasks[pdf]"
+# For an isolated installation: uv tool install --force "stool-tasks[pdf]"
 brew install ghostscript  # for image recompression
 ```
 
 On Debian/Ubuntu, install Ghostscript with `apt install ghostscript`.
-`stoolx[all]` includes all optional runtime features and currently equals
-`stoolx[pdf]`. Lossless PDF compression uses pypdf and does not require Ghostscript.
+`stool-tasks[all]` includes all optional runtime features and currently equals
+`stool-tasks[pdf]`. Lossless PDF compression uses pypdf and does not require Ghostscript.
 
-Upgrade with `uv add --dev --upgrade stoolx`, `python -m pip install --upgrade stoolx`,
-or `uv tool upgrade stoolx`, according to how you installed it. Remove it with
-`uv remove --dev stoolx`, `python -m pip uninstall stoolx`, or `uv tool uninstall stoolx`.
+Upgrade with `uv add --dev --upgrade stool-tasks`, `python -m pip install --upgrade stool-tasks`,
+or `uv tool upgrade stool-tasks`, according to how you installed it. Remove it with
+`uv remove --dev stool-tasks`, `python -m pip uninstall stool-tasks`, or `uv tool uninstall stool-tasks`.
 
 ## Quick Start
 
@@ -231,7 +231,7 @@ stool pdf.compres --source input.pdf --output output.pdf   # Alias
 Without `tasks.py`, you can't run `stool` commands. The `stool-init` command solves this:
 
 ```bash
-pip install stoolx      # Install the stoolx distribution
+pip install stool-tasks      # Install the stool-tasks distribution
 cd my-project
 stool-init             # Creates tasks.py before the project has any tasks
 stool init.project       # Now stool works! Creates _stool/
@@ -427,7 +427,7 @@ env = create_env(default_port=9000)
 | --- | --- |
 | Initialization, task discovery, settings, hello | Python 3.11+ on Linux, macOS, or Windows |
 | Git commands and worktrees | Git on PATH; configured symlink paths need OS symlink support |
-| PDF lossless compression | `stoolx[pdf]` |
+| PDF lossless compression | `stool-tasks[pdf]` |
 | PDF image recompression | Ghostscript (`gs` on PATH) |
 | Port clearing | POSIX shell and `lsof` |
 | Cleanup and storage | macOS; storage cache cleanup also needs `uv` for its uv target |
